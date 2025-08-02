@@ -1,0 +1,90 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Ant Racing Madness!</title>
+  <style>
+    body {
+      margin: 0;
+      background: #ffeaa7;
+      font-family: 'Comic Sans MS', cursive, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      overflow: hidden;
+      flex-direction: column;
+    }
+
+    h1 {
+      font-size: 3rem;
+      color: #2d3436;
+      text-shadow: 2px 2px #fdcb6e;
+      animation: bounce 1s infinite alternate;
+      margin-bottom: 50px;
+    }
+
+    @keyframes bounce {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(-10px); }
+    }
+
+    #start-btn {
+      padding: 15px 40px;
+      font-size: 20px;
+      background: #00b894;
+      color: white;
+      border: none;
+      border-radius: 15px;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      transition: transform 0.3s, background 0.3s;
+    }
+
+    #start-btn:hover {
+      background: #019875;
+      transform: scale(1.05);
+    }
+
+    .ant-img {
+      position: absolute;
+      width: 40px;
+      animation: crawl 10s linear infinite;
+      z-index: 0;
+    }
+
+    .ant-img:nth-child(1) {
+      top: 10%;
+      left: -50px;
+      animation-delay: 0s;
+    }
+
+    .ant-img:nth-child(2) {
+      bottom: 20%;
+      left: -80px;
+      animation-delay: 2s;
+    }
+
+    .ant-img:nth-child(3) {
+      top: 60%;
+      left: -100px;
+      animation-delay: 4s;
+    }
+
+    @keyframes crawl {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(110vw); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Animated crawling ants -->
+  <img src="ant.png" class="ant-img" />
+  <img src="ant.png" class="ant-img" />
+  <img src="ant.png" class="ant-img" />
+
+  <h1>Ant Racing Madness!</h1>
+  <button id="start-btn" onclick="location.href='main.html'">Start the Race 🐜</button>
+</body>
+</html>

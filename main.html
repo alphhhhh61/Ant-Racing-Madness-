@@ -1,0 +1,213 @@
+
+  <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Ant Racing Madness!</title>
+  <style>
+    body {
+      margin: 0;
+      background: white;
+      overflow: hidden;
+      font-family: sans-serif;
+    }
+    #container {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+    }
+    #sugar {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 250px;
+      height: auto;
+      z-index: 1;
+    }
+    .ant {
+      position: absolute;
+      width: 30px;
+      height: 30px;
+      z-index:2;
+      cursor: pointer;
+      transition: border 0.2s;
+    }
+    .ant.selected {
+      border: 2px solid red;
+      border-radius: 50%;
+    }
+    #submit-btn, #play-btn, #restart-btn, #home-btn {
+      position: absolute;
+      padding: 10px 20px;
+      font-size: 16px;
+      border: none;
+      border-radius: 10px;
+      color: white;
+      cursor: pointer;
+      z-index: 10;
+    }
+    #submit-btn {
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #ff5a5f;
+    }
+    #play-btn {
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #00b894;
+    }
+    #restart-btn {
+      top: 20px;
+      right: 20px;
+      background: #6c5ce7;
+    }
+    #home-btn {
+      top: 20px;
+      left: 20px;
+      background: #2d3436;
+    }
+    #status {
+      position: absolute;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 20px;
+      font-weight: bold;
+      color: #2d3436;
+      z-index: 10;
+    }
+  </style>
+</head>
+<body>
+  <div id="container">
+    <div id="status">Select your ant!</div>
+    
+    <button id="restart-btn" onclick="location.reload()">🔄 Restart</button>
+    <button id="submit-btn">Submit Guess</button>
+    <button id="play-btn">Play</button>
+    <img id="sugar" src="sugar.png" alt="Sugar" />
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.min.js"></script>
+  <script>
+    const numAnts = 35;
+    let selectedAntId = null;
+    let winnerDeclared = false;
+    let movementInProgress = false;
+
+    function placeAnts() {
+      const container = document.getElementById("container");
+      const sugar = document.getElementById("sugar");
+      const sugarRect = sugar.getBoundingClientRect();
+      const centerX = sugarRect.left + sugarRect.width / 2;
+      const centerY = sugarRect.top + sugarRect.height / 2;
+      document.querySelectorAll(".ant").forEach(a => a.remove());
+
+      for (let i = 0; i < numAnts; i++) {
+        const angle = Math.random() * 2 * Math.PI;
+        const radius = 200 + Math.random() * 150;
+        const x = centerX + radius * Math.cos(angle);
+        const y = centerY + radius * Math.sin(angle);
+
+        const ant = document.createElement("img");
+        ant.src = "ant.png";
+        ant.className = "ant";
+        ant.dataset.id = i;
+        ant.style.left = `${x}px`;
+        ant.style.top = `${y}px`;
+
+        ant.onclick = () => {
+          document.querySelectorAll(".ant").forEach(a => a.classList.remove("selected"));
+          ant.classList.add("selected");
+          selectedAntId = i;
+          document.getElementById("status").innerText = `You selected ant #${i}`;
+        };
+
+        container.appendChild(ant);
+      }
+    }
+
+    window.onload = () => setTimeout(placeAnts, 300);
+    window.onresize = () => placeAnts();
+
+    document.getElementById("submit-btn").onclick = () => {
+      if (selectedAntId === null) {
+        alert("Select an ant before submitting your guess!");
+        return;
+      }
+      document.querySelectorAll(".ant").forEach(a => a.style.pointerEvents = "none");
+      document.getElementById("submit-btn").disabled = true;
+      document.getElementById("submit-btn").innerText = "Guess Submitted";
+    };
+
+    document.getElementById("play-btn").onclick = () => {
+      if (movementInProgress || winnerDeclared) return;
+      movementInProgress = true;
+
+      const sugar = document.getElementById("sugar");
+      const sugarRect = sugar.getBoundingClientRect();
+      const sugarCenterX = sugarRect.left + sugarRect.width / 2;
+      const sugarCenterY = sugarRect.top + sugarRect.height / 2;
+
+      const ants = document.querySelectorAll(".ant");
+
+      ants.forEach((ant, index) => {
+        const rect = ant.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+        const dx = sugarCenterX - centerX;
+        const dy = sugarCenterY - centerY;
+
+        const duration = 1000 + Math.random() * 3000;
+        const left = parseFloat(ant.style.left);
+        const top = parseFloat(ant.style.top);
+
+        ant.style.transition = `left ${duration}ms linear, top ${duration}ms linear`;
+        ant.style.left = `${left + dx}px`;
+        ant.style.top = `${top + dy}px`;
+
+        setTimeout(() => {
+          if (!winnerDeclared) {
+            winnerDeclared = true;
+            ant.style.border = "3px solid gold";
+            ant.style.borderRadius = "50%";
+
+            // Freeze all ants
+            ants.forEach(a => {
+              const r = a.getBoundingClientRect();
+              const containerR = document.getElementById("container").getBoundingClientRect();
+              a.style.transition = "none";
+              a.style.left = `${r.left - containerR.left}px`;
+              a.style.top = `${r.top - containerR.top}px`;
+            });
+
+            // Show result
+            if (selectedAntId == index) {
+              document.getElementById("status").innerText = `🎉 You guessed right! Ant #${index} won!`;
+              confetti();
+            } else {
+              document.getElementById("status").innerText = `😢 You guessed wrong! Winner is Ant #${index}`;
+            }
+
+            document.getElementById("play-btn").innerText = `Winner: Ant #${index}`;
+            document.getElementById("play-btn").disabled = true;
+          }
+        }, duration);
+      });
+
+      document.getElementById("play-btn").innerText = "Ants are moving...";
+      document.getElementById("play-btn").disabled = true;
+    };
+      const navEntries = performance.getEntriesByType("navigation");
+  const isReload = navEntries.length > 0 && navEntries[0].type === "reload";
+
+  if (isReload) {
+    window.location.href = "index.html"; // Redirect to homepage on refresh
+  }
+
+  </script>
+</body>
+</html>
